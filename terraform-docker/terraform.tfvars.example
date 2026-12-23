@@ -1,0 +1,2 @@
+# Copier ce fichier en terraform.tfvars et renseigner la valeur (terraform.tfvars n'est pas versionné)
+postgres_password = "changer-moi"
