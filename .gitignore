@@ -1,0 +1,14 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.terraform.lock.hcl.bak
+
+# Clés et secrets
+*.pem
+stockflow
+terraform-docker/authorized_keys
+
+# macOS
+.DS_Store
