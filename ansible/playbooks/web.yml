@@ -1,0 +1,39 @@
+- name: Configuration du serveur Web
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Installer Nginx et Node Exporter
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - prometheus-node-exporter
+        state: present
+        update_cache: true
+
+    - name: Déployer la page StockFlow
+      ansible.builtin.copy:
+        src: ../files/index.html
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Redémarrer Nginx
+
+    - name: Démarrer Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Démarrer Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Redémarrer Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

@@ -1,0 +1,5 @@
+postgres_db: stockflow
+postgres_user: stockflow_app
+postgres_password: "StockFlow-2026!"
+
+backup_directory: /srv/backups/stockflow
