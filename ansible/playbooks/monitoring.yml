@@ -83,6 +83,31 @@
         mode: "0640"
       notify: Redémarrer Grafana
 
+    - name: Déclarer le dossier des tableaux de bord
+      ansible.builtin.copy:
+        src: ../files/grafana-dashboard-provider.yml
+        dest: /etc/grafana/provisioning/dashboards/stockflow.yml
+        owner: root
+        group: grafana
+        mode: "0640"
+      notify: Redémarrer Grafana
+
+    - name: Créer le répertoire des tableaux de bord
+      ansible.builtin.file:
+        path: /var/lib/grafana/dashboards
+        state: directory
+        owner: grafana
+        group: grafana
+        mode: "0755"
+
+    - name: Déployer le tableau de bord StockFlow
+      ansible.builtin.copy:
+        src: ../files/grafana-dashboard-stockflow.json
+        dest: /var/lib/grafana/dashboards/stockflow.json
+        owner: grafana
+        group: grafana
+        mode: "0644"
+
     - name: Démarrer Grafana
       ansible.builtin.service:
         name: grafana-server

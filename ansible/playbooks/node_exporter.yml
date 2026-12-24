@@ -1,0 +1,35 @@
+# Node Exporter sur les serveurs supervisés (web01 et db01)
+- name: Configuration de Node Exporter
+  hosts: web:database
+  become: true
+
+  vars:
+    # Liste par défaut de Node Exporter, sans "overlay" : dans un conteneur,
+    # la racine / est un système overlay, sinon l'espace disque n'est pas remonté
+    node_exporter_fs_types_exclude: "^(autofs|binfmt_misc|bpf|cgroup|cgroup2|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+
+  tasks:
+    - name: Installer Node Exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        state: present
+        update_cache: true
+
+    - name: Remonter l'espace disque de la racine overlay
+      ansible.builtin.lineinfile:
+        path: /etc/default/prometheus-node-exporter
+        regexp: "^ARGS="
+        line: 'ARGS="--collector.filesystem.fs-types-exclude={{ node_exporter_fs_types_exclude }}"'
+      notify: Redémarrer Node Exporter
+
+    - name: Démarrer Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Redémarrer Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: restarted

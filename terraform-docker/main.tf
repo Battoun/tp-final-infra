@@ -7,7 +7,8 @@ resource "docker_network" "stockflow" {
   name = var.network_name
 
   ipam_config {
-    subnet = var.network_subnet
+    subnet  = var.network_subnet
+    gateway = var.network_gateway
   }
 }
 
@@ -25,6 +26,12 @@ resource "docker_container" "web01" {
   image = data.docker_image.debian.id
 
   restart = "unless-stopped"
+
+  # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
+  # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
+  capabilities {
+    add = ["SYS_PTRACE"]
+  }
 
   networks_advanced {
     name = docker_network.stockflow.name
@@ -46,6 +53,12 @@ resource "docker_container" "db01" {
   image = data.docker_image.debian.id
 
   restart = "unless-stopped"
+
+  # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
+  # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
+  capabilities {
+    add = ["SYS_PTRACE"]
+  }
 
   networks_advanced {
     name = docker_network.stockflow.name
@@ -76,6 +89,12 @@ resource "docker_container" "ops01" {
   image = data.docker_image.debian.id
 
   restart = "unless-stopped"
+
+  # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
+  # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
+  capabilities {
+    add = ["SYS_PTRACE"]
+  }
 
   networks_advanced {
     name = docker_network.stockflow.name
