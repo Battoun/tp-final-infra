@@ -2,3 +2,4 @@
 - import_playbook: web.yml
 # - import_playbook: database.yml   (à décommenter quand database.yml sera prêt)
 # - import_playbook: ops.yml        (à décommenter quand ops.yml sera prêt)
+- import_playbook: monitoring.yml

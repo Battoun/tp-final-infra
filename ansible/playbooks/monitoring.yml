@@ -1,0 +1,101 @@
+- name: Supervision (Prometheus et Grafana)
+  hosts: ops
+  become: true
+
+  tasks:
+    # ---------- Prometheus ----------
+    - name: Installer Prometheus
+      ansible.builtin.apt:
+        name:
+          - prometheus
+          - ca-certificates
+        state: present
+        update_cache: true
+
+    - name: Déployer les règles d'alerte
+      ansible.builtin.copy:
+        src: ../files/alerts.yml
+        dest: /etc/prometheus/alerts.yml
+        owner: root
+        group: root
+        mode: "0644"
+        validate: promtool check rules %s
+      notify: Redémarrer Prometheus
+
+    - name: Déployer la configuration Prometheus
+      ansible.builtin.template:
+        src: ../templates/prometheus.yml
+        dest: /etc/prometheus/prometheus.yml
+        owner: root
+        group: root
+        mode: "0644"
+        validate: promtool check config %s
+      notify: Redémarrer Prometheus
+
+    - name: Démarrer Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: started
+        enabled: true
+
+    # ---------- Grafana ----------
+    - name: Créer le répertoire des clés APT
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Télécharger la clé du dépôt Grafana
+      ansible.builtin.get_url:
+        url: "{{ grafana_repo_url }}/gpg.key"
+        dest: /etc/apt/keyrings/grafana.asc
+        mode: "0644"
+
+    - name: Ajouter le dépôt Grafana
+      ansible.builtin.copy:
+        content: "deb [signed-by=/etc/apt/keyrings/grafana.asc] {{ grafana_repo_url }} stable main\n"
+        dest: /etc/apt/sources.list.d/grafana.list
+        mode: "0644"
+
+    - name: Installer Grafana
+      ansible.builtin.apt:
+        name: grafana
+        state: present
+        update_cache: true
+
+    # Grafana ne fournit qu'une unité systemd, absente des conteneurs :
+    # on déploie un script init.d pour pouvoir le gérer comme les autres services
+    - name: Déployer le script de démarrage de Grafana
+      ansible.builtin.template:
+        src: ../templates/grafana-server.init
+        dest: /etc/init.d/grafana-server
+        owner: root
+        group: root
+        mode: "0755"
+      notify: Redémarrer Grafana
+
+    - name: Déclarer Prometheus comme source de données
+      ansible.builtin.copy:
+        src: ../files/grafana-datasource.yml
+        dest: /etc/grafana/provisioning/datasources/prometheus.yml
+        owner: root
+        group: grafana
+        mode: "0640"
+      notify: Redémarrer Grafana
+
+    - name: Démarrer Grafana
+      ansible.builtin.service:
+        name: grafana-server
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Redémarrer Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted
+
+    - name: Redémarrer Grafana
+      ansible.builtin.service:
+        name: grafana-server
+        state: restarted

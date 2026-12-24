@@ -1,0 +1,62 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          grafana-server
+# Required-Start:    $remote_fs $network
+# Required-Stop:     $remote_fs $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Grafana
+### END INIT INFO
+# Fichier géré par Ansible : Grafana ne fournit qu'une unité systemd,
+# absente des conteneurs. Ce script reprend les options de cette unité.
+
+[ -r /etc/default/grafana-server ] && . /etc/default/grafana-server
+
+DAEMON=/usr/share/grafana/bin/grafana
+PIDFILE=/run/grafana/grafana-server.pid
+ARGS="server --config=${CONF_FILE} --packaging=deb \
+  cfg:default.paths.logs=${LOG_DIR} \
+  cfg:default.paths.data=${DATA_DIR} \
+  cfg:default.paths.plugins=${PLUGINS_DIR} \
+  cfg:default.paths.provisioning=${PROVISIONING_CFG_DIR}"
+
+do_start() {
+  mkdir -p /run/grafana
+  chown "${GRAFANA_USER}:${GRAFANA_GROUP}" /run/grafana
+  echo "Starting Grafana"
+  start-stop-daemon --start --quiet --background --make-pidfile \
+    --pidfile "$PIDFILE" --chuid "${GRAFANA_USER}:${GRAFANA_GROUP}" \
+    --chdir "$GRAFANA_HOME" --exec "$DAEMON" -- $ARGS
+}
+
+do_stop() {
+  echo "Stopping Grafana"
+  start-stop-daemon --stop --quiet --pidfile "$PIDFILE" --retry 10
+  rm -f "$PIDFILE"
+}
+
+case "$1" in
+  start)
+    do_start
+    ;;
+  stop)
+    do_stop
+    ;;
+  restart)
+    do_stop
+    do_start
+    ;;
+  status)
+    if start-stop-daemon --status --pidfile "$PIDFILE"; then
+      echo "Grafana is running"
+    else
+      echo "Grafana is not running"
+      exit 3
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|status}"
+    exit 1
+    ;;
+esac
+exit 0

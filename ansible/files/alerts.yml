@@ -1,0 +1,37 @@
+groups:
+  - name: infrastructure
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Serveur injoignable : {{ $labels.instance }}"
+          description: "Prometheus n'arrive plus à collecter {{ $labels.instance }} depuis 1 minute. Vérifier que le conteneur tourne et que Node Exporter est démarré."
+
+      - alert: HighMemoryUsage
+        expr: |
+          (
+            1 -
+            node_memory_MemAvailable_bytes
+            /
+            node_memory_MemTotal_bytes
+          ) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Utilisation mémoire élevée sur {{ $labels.instance }}"
+          description: "La mémoire dépasse 90 % depuis 5 minutes. Identifier le processus en cause (top, ps) et libérer ou augmenter la mémoire."
+
+      - alert: LowDiskSpace
+        expr: |
+          100 * node_filesystem_avail_bytes{mountpoint="/"}
+          / node_filesystem_size_bytes{mountpoint="/"} < 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Espace disque faible sur {{ $labels.instance }}"
+          description: "Moins de 10 % d'espace libre sur / depuis 5 minutes. Purger les journaux et les anciennes sauvegardes, ou agrandir le disque."
