@@ -1,0 +1,17 @@
+$ psql : stock par entrepôt
+ reference |       name        | city  | quantity 
+-----------+-------------------+-------+----------
+ CLAV-001  | Clavier mécanique | Lille |       25
+ ECR-027   | Écran 27 pouces   | Paris |       12
+ SOUR-001  | Souris sans fil   | Lille |       40
+(3 rows)
+
+$ \dt (propriétaire des tables)
+              List of relations
+ Schema |    Name    | Type  |     Owner     
+--------+------------+-------+---------------
+ public | products   | table | stockflow_app
+ public | stock      | table | stockflow_app
+ public | warehouses | table | stockflow_app
+(3 rows)
+

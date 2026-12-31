@@ -16,6 +16,11 @@ resource "docker_volume" "postgres_data" {
   name = "stockflow-postgres-data"
 }
 
+# La configuration doit survivre avec les données : sans elle, un db01 recréé ne retrouve pas sa base
+resource "docker_volume" "postgres_config" {
+  name = "stockflow-postgres-config"
+}
+
 # Ajout : volume pour que les sauvegardes survivent à la suppression du conteneur ops01
 resource "docker_volume" "backups" {
   name = "stockflow-backups"
@@ -30,7 +35,7 @@ resource "docker_container" "web01" {
   # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
   # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
   capabilities {
-    add = ["SYS_PTRACE"]
+    add = ["CAP_SYS_PTRACE"]
   }
 
   networks_advanced {
@@ -57,7 +62,7 @@ resource "docker_container" "db01" {
   # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
   # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
   capabilities {
-    add = ["SYS_PTRACE"]
+    add = ["CAP_SYS_PTRACE"]
   }
 
   networks_advanced {
@@ -79,6 +84,11 @@ resource "docker_container" "db01" {
     container_path = "/var/lib/postgresql"
   }
 
+  volumes {
+    volume_name    = docker_volume.postgres_config.name
+    container_path = "/etc/postgresql"
+  }
+
   env = [
     "POSTGRES_PASSWORD=${var.postgres_password}"
   ]
@@ -93,7 +103,7 @@ resource "docker_container" "ops01" {
   # Sans systemd, les scripts init.d retrouvent leurs processus via /proc/<pid>/exe :
   # il faut SYS_PTRACE pour que root puisse le lire, sinon "restart" ne tue pas l'ancien processus
   capabilities {
-    add = ["SYS_PTRACE"]
+    add = ["CAP_SYS_PTRACE"]
   }
 
   networks_advanced {

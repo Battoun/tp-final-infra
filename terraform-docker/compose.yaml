@@ -1,0 +1,6 @@
+# Construit l'image Debian 13 commune aux 3 serveurs : docker compose build
+# Les conteneurs, eux, sont créés par Terraform (pas de "docker compose up")
+services:
+  image:
+    build: .
+    image: stockflow-debian13:latest

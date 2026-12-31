@@ -1,0 +1,18 @@
+$ terraform state list
+data.docker_image.debian
+docker_container.db01
+docker_container.ops01
+docker_container.web01
+docker_network.stockflow
+docker_volume.backups
+docker_volume.postgres_config
+docker_volume.postgres_data
+
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+$ docker ps
+NAMES     STATUS          PORTS
+db01      Up 29 minutes   2222->22/tcp, 5433->5432/tcp
+web01     Up 3 hours      2221->22/tcp, 8080->80/tcp
+ops01     Up 3 hours      3000->3000/tcp, 9090->9090/tcp, 2223->22/tcp

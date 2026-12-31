@@ -1,0 +1,76 @@
+- name: Configuration du serveur de données
+  hosts: database
+  become: true
+
+  tasks:
+    - name: Installer PostgreSQL et les dépendances
+      ansible.builtin.apt:
+        name:
+          - postgresql
+          - python3-psycopg2
+          - acl # nécessaire pour "become_user: postgres"
+        state: present
+        update_cache: true
+
+    - name: Accepter les connexions réseau
+      ansible.builtin.lineinfile:
+        path: "/etc/postgresql/{{ postgres_version }}/main/postgresql.conf"
+        regexp: "^#?listen_addresses"
+        line: "listen_addresses = '*'"
+      notify: Redémarrer PostgreSQL
+
+    - name: Autoriser uniquement l'application, depuis le réseau Docker
+      ansible.builtin.lineinfile:
+        path: "/etc/postgresql/{{ postgres_version }}/main/pg_hba.conf"
+        line: "host {{ postgres_db }} {{ postgres_user }} {{ docker_subnet }} scram-sha-256"
+      notify: Redémarrer PostgreSQL
+
+    - name: Démarrer PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
+
+    - name: Créer l'utilisateur applicatif
+      become_user: postgres
+      community.postgresql.postgresql_user:
+        name: "{{ postgres_user }}"
+        password: "{{ postgres_password }}"
+        role_attr_flags: LOGIN
+      no_log: true
+
+    - name: Créer la base de données
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: "{{ postgres_db }}"
+        owner: "{{ postgres_user }}"
+
+    - name: Vérifier si les tables existent
+      become_user: postgres
+      community.postgresql.postgresql_query:
+        login_db: "{{ postgres_db }}"
+        query: "SELECT to_regclass('public.stock') IS NOT NULL AS present"
+      register: schema
+
+    - name: Copier le script SQL
+      ansible.builtin.copy:
+        src: ../files/init.sql
+        dest: /var/lib/postgresql/init.sql
+        owner: postgres
+        group: postgres
+        mode: "0640"
+
+    # session_role : les tables appartiennent à l'application, sinon pg_dump échoue
+    - name: Initialiser les données de test
+      become_user: postgres
+      community.postgresql.postgresql_script:
+        login_db: "{{ postgres_db }}"
+        session_role: "{{ postgres_user }}"
+        path: /var/lib/postgresql/init.sql
+      when: not schema.query_result[0].present
+
+  handlers:
+    - name: Redémarrer PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: restarted

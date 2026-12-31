@@ -1,0 +1,21 @@
+$ crontab -l -u ansible
+#Ansible: Sauvegarde StockFlow
+0 2 * * * /opt/stockflow/backup.sh
+
+### Exécutions par cron (tâche de test chaque minute, puis retirée)
+[2026-12-31 13:29:01] Début de la sauvegarde
+[2026-12-31 13:29:01] Sauvegarde réussie : /srv/backups/stockflow/stockflow_20261231_132901.dump
+[2026-12-31 13:30:01] Début de la sauvegarde
+[2026-12-31 13:30:01] Sauvegarde réussie : /srv/backups/stockflow/stockflow_20261231_133001.dump
+
+$ ls -l /srv/backups/stockflow
+total 72
+-rw-r----- 1 ansible ansible 7380 Dec 31 12:53 stockflow_20261231_125312.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:23 stockflow_20261231_132310.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:23 stockflow_20261231_132311.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:25 stockflow_20261231_132508.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:25 stockflow_20261231_132509.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:27 stockflow_20261231_132733.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:28 stockflow_20261231_132834.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:29 stockflow_20261231_132901.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:30 stockflow_20261231_133001.dump

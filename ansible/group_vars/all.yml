@@ -1,5 +1,9 @@
 postgres_db: stockflow
 postgres_user: stockflow_app
-postgres_password: "StockFlow-2026!"
+# Généré au premier lancement et conservé hors du dépôt (jamais dans Git)
+postgres_password: "{{ lookup('ansible.builtin.password', '~/.stockflow/pg_password', length=24, chars=['ascii_letters', 'digits']) }}"
+postgres_version: 17
+# Doit correspondre à network_subnet dans Terraform
+docker_subnet: 172.20.0.0/16
 
 backup_directory: /srv/backups/stockflow

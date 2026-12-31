@@ -12,3 +12,8 @@ terraform-docker/authorized_keys
 
 # macOS
 .DS_Store
+
+# Notes personnelles et sujet du TP (pas dans le rendu)
+CHECKLIST.md
+EXPLICATIONS.md
+Projet final.pdf

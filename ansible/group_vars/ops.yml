@@ -2,3 +2,7 @@
 prometheus_scrape_interval: 15s
 node_exporter_port: 9100
 grafana_repo_url: https://apt.grafana.com
+
+# Sauvegardes : tous les jours à 2 h (UTC dans le conteneur), conservées 7 jours
+backup_hour: "2"
+backup_retention_days: 7

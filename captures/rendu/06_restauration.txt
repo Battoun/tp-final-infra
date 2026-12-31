@@ -1,0 +1,45 @@
+
+=== [2026-12-31 14:28:34] 1. Insertion de données de test
+INSERT 0 2
+ reference |       name        | quantity 
+-----------+-------------------+----------
+ CLAV-001  | Clavier mécanique |       25
+ ECR-027   | Écran 27 pouces   |       12
+ SOUR-001  | Souris sans fil   |       40
+ TEST-001  | Produit de test 1 |         
+ TEST-002  | Produit de test 2 |         
+(5 rows)
+
+
+=== [2026-12-31 14:28:34] 2. Sauvegarde
+[2026-12-31 13:28:34] Début de la sauvegarde
+[2026-12-31 13:28:34] Sauvegarde réussie : /srv/backups/stockflow/stockflow_20261231_132834.dump
+-rw-r----- 1 ansible ansible 7364 Dec 31 13:28 /srv/backups/stockflow/stockflow_20261231_132834.dump
+
+=== [2026-12-31 14:28:34] 3. Simulation d'une perte de données
+DELETE 2
+UPDATE 3
+ reference |       name        | quantity 
+-----------+-------------------+----------
+ CLAV-001  | Clavier mécanique |        0
+ ECR-027   | Écran 27 pouces   |        0
+ SOUR-001  | Souris sans fil   |        0
+(3 rows)
+
+
+=== [2026-12-31 14:28:34] 4. Restauration de /srv/backups/stockflow/stockflow_20261231_132834.dump
+[2026-12-31 13:28:34] Début de la restauration de /srv/backups/stockflow/stockflow_20261231_132834.dump
+[2026-12-31 13:28:34] Restauration réussie : /srv/backups/stockflow/stockflow_20261231_132834.dump
+Durée de restauration : 0 s
+
+=== [2026-12-31 14:28:34] 5. Vérification
+ reference |       name        | quantity 
+-----------+-------------------+----------
+ CLAV-001  | Clavier mécanique |       25
+ ECR-027   | Écran 27 pouces   |       12
+ SOUR-001  | Souris sans fil   |       40
+ TEST-001  | Produit de test 1 |         
+ TEST-002  | Produit de test 2 |         
+(5 rows)
+
+RÉSULTAT : données identiques, test réussi

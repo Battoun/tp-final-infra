@@ -1,0 +1,18 @@
+$ terraform apply -replace=docker_container.db01
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+$ ansible-playbook playbooks/site.yml
+PLAY RECAP *********************************************************************
+db01                       : ok=14   changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+ops01                      : ok=23   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web01                      : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+$ psql : les données sont toujours là
+ reference 
+-----------
+ CLAV-001
+ ECR-027
+ SOUR-001
+ TEST-001
+ TEST-002
+(5 rows)
+

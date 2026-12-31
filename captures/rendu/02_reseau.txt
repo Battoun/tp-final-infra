@@ -1,0 +1,5 @@
+ops01 -> web01:80  OK
+ops01 -> web01:9100  OK
+ops01 -> db01:5432  OK
+ops01 -> db01:9100  OK
+web01 -> db01:5432  OK

@@ -1,0 +1,68 @@
+- name: Configuration du serveur d'exploitation (sauvegardes)
+  hosts: ops
+  become: true
+
+  tasks:
+    - name: Installer les outils de sauvegarde
+      ansible.builtin.apt:
+        name:
+          - postgresql-client
+          - cron
+          - rsync
+        state: present
+        update_cache: true
+
+    - name: Créer les répertoires
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: ansible
+        mode: "0750"
+      loop:
+        - { path: "{{ backup_directory }}", owner: ansible }
+        - { path: /opt/stockflow, owner: ansible }
+        - { path: /etc/stockflow, owner: root }
+
+    - name: Déployer le fichier pgpass (mot de passe hors des scripts)
+      ansible.builtin.copy:
+        content: "db01:5432:{{ postgres_db }}:{{ postgres_user }}:{{ postgres_password }}\n"
+        dest: /etc/stockflow/pgpass
+        owner: ansible
+        group: ansible
+        mode: "0600"
+      no_log: true
+
+    - name: Créer le journal des sauvegardes
+      ansible.builtin.copy:
+        content: ""
+        dest: /var/log/stockflow-backup.log
+        force: false
+        owner: ansible
+        group: ansible
+        mode: "0640"
+
+    - name: Déployer les scripts de sauvegarde et de restauration
+      ansible.builtin.template:
+        src: "../templates/{{ item }}.sh.j2"
+        dest: "/opt/stockflow/{{ item }}.sh"
+        owner: ansible
+        group: ansible
+        mode: "0750"
+      loop:
+        - backup
+        - restore
+
+    - name: Démarrer cron
+      ansible.builtin.service:
+        name: cron
+        state: started
+        enabled: true
+
+    - name: Planifier la sauvegarde quotidienne
+      ansible.builtin.cron:
+        name: Sauvegarde StockFlow
+        user: ansible
+        hour: "{{ backup_hour }}"
+        minute: "0"
+        job: /opt/stockflow/backup.sh

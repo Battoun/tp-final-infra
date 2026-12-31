@@ -1,0 +1,13 @@
+### Rétention : un dump daté de 10 jours
+[2026-12-31 13:23:11] Début de la sauvegarde
+[2026-12-31 13:23:11] Sauvegarde réussie : /srv/backups/stockflow/stockflow_20261231_132311.dump
+[2026-12-31 13:23:11] Supprimée (plus de 7 jours) : /srv/backups/stockflow/stockflow_ancien.dump
+
+### Erreur : PostgreSQL arrêté
+Stopping PostgreSQL 17 database server: main.
+[2026-12-31 13:23:11] Début de la sauvegarde
+pg_dump: error: connection to server at "db01" (172.20.0.4), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+[2026-12-31 13:23:11] ERREUR : sauvegarde échouée (ligne 17)
+code retour = 1
+Starting PostgreSQL 17 database server: main.

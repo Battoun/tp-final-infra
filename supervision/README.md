@@ -117,7 +117,7 @@ Les conteneurs partagent le noyau de la machine virtuelle de Docker Desktop. Le 
 | Service `grafana-server` introuvable | Grafana 13 ne fournit qu'une unité systemd, et les conteneurs n'ont pas systemd | Script `/etc/init.d/grafana-server` déployé par Ansible (`templates/grafana-server.init`) |
 | Interface Prometheus vide | Le paquet Debian n'inclut pas la nouvelle interface web | Utiliser l'ancienne interface, sous `/classic/` |
 | Requête disque sans résultat | Racine `overlay` exclue par Node Exporter | Option `fs-types-exclude` sans `overlay` |
-| `restart` de Node Exporter ou Prometheus sans effet, port 9100 déjà pris | Le script init.d retrouve le processus via `/proc/<pid>/exe`, illisible sans la capacité `SYS_PTRACE` que Docker retire | `capabilities { add = ["SYS_PTRACE"] }` sur les conteneurs dans Terraform |
+| `restart` de Node Exporter ou Prometheus sans effet, port 9100 déjà pris | Le script init.d retrouve le processus via `/proc/<pid>/exe`, illisible sans la capacité `SYS_PTRACE` que Docker retire | `capabilities { add = ["CAP_SYS_PTRACE"] }` sur les conteneurs dans Terraform |
 
 Remarque : l'interface de Prometheus affiche l'heure en UTC (12:15), Grafana l'heure locale (13:15).
 
