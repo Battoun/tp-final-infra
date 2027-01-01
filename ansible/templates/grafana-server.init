@@ -14,6 +14,9 @@
 
 DAEMON=/usr/share/grafana/bin/grafana
 PIDFILE=/run/grafana/grafana-server.pid
+# /run n'est pas vidé au redémarrage d'un conteneur : un ancien PID peut avoir été
+# repris par un autre processus. On vérifie donc aussi le nom et l'utilisateur.
+MATCH="--name grafana --user ${GRAFANA_USER}"
 ARGS="server --config=${CONF_FILE} --packaging=deb \
   cfg:default.paths.logs=${LOG_DIR} \
   cfg:default.paths.data=${DATA_DIR} \
@@ -31,7 +34,7 @@ do_start() {
 
 do_stop() {
   echo "Stopping Grafana"
-  start-stop-daemon --stop --quiet --pidfile "$PIDFILE" --retry 10
+  start-stop-daemon --stop --quiet --oknodo --pidfile "$PIDFILE" $MATCH --retry 10
   rm -f "$PIDFILE"
 }
 
@@ -47,7 +50,7 @@ case "$1" in
     do_start
     ;;
   status)
-    if start-stop-daemon --status --pidfile "$PIDFILE"; then
+    if start-stop-daemon --status --pidfile "$PIDFILE" $MATCH; then
       echo "Grafana is running"
     else
       echo "Grafana is not running"

@@ -26,7 +26,7 @@ Fichiers concernés (dans `ansible/`) :
 **Pourquoi 15 s :** c'est assez fin pour voir un pic de quelques dizaines de secondes, et le volume de données reste faible avec 2 serveurs. Avec 15 s, un `rate(...[5m])` s'appuie sur une vingtaine de points.
 
 **Vérifier :**
-- http://localhost:9090/classic/targets : les deux cibles doivent être UP (capture 06).
+- http://localhost:9090/classic/targets : les deux cibles doivent être UP (capture 10).
 - `docker exec ops01 bash -c 'echo > /dev/tcp/web01/9100 && echo ok'` : le port est joignable depuis ops01.
 - `curl -s localhost:9090/api/v1/targets` : la même information en JSON.
 
@@ -42,7 +42,7 @@ Valeurs relevées le 24/12/2026 à 13:17, sur les deux serveurs.
 
 - **Métrique :** `node_cpu_seconds_total`, un compteur du temps passé par chaque cœur dans chaque mode (`idle`, `user`, `system`…).
 - **Calcul :** `rate(...[5m])` donne la part de temps idle par seconde sur 5 minutes, pour chaque cœur. `avg by(instance)` fait la moyenne des cœurs d'un serveur. 100 moins ce pourcentage donne le CPU occupé.
-- **Résultat :** 0,44 % sur web01 et db01. Pendant l'installation des paquets par Ansible, la courbe est montée à environ 90 % puis redescendue (capture 08).
+- **Résultat :** moins de 1 % au repos sur les deux serveurs (0,44 % relevé). Sur la capture 15, db01 monte deux fois vers 40 % pendant quelques minutes puis revient au repos. Après une installation de paquets par Ansible, on a aussi vu la courbe monter vers 90 %.
 - **Intérêt :** repérer une surcharge ou un processus qui tourne en boucle. Comme c'est une moyenne sur 5 minutes, un pic très court est lissé.
 
 ### Mémoire utilisée
@@ -52,7 +52,7 @@ Valeurs relevées le 24/12/2026 à 13:17, sur les deux serveurs.
 ```
 
 - **Métriques :** `MemTotal` (mémoire totale) et `MemAvailable` (mémoire encore utilisable sans swap, cache récupérable compris), deux jauges en octets.
-- **Résultat :** 15,5 % sur db01 et 15,4 % sur web01, sur 7,65 Go (capture 09).
+- **Résultat :** autour de 15 % sur les deux serveurs, sur 7,65 Go (capture 16).
 - **Intérêt :** `MemAvailable` est plus juste que `MemFree`, car Linux remplit la mémoire libre avec du cache. Une valeur qui monte durablement indique une fuite ou un manque de mémoire, avant que le système commence à tuer des processus.
 
 ### Espace disque disponible
@@ -62,7 +62,7 @@ Valeurs relevées le 24/12/2026 à 13:17, sur les deux serveurs.
 ```
 
 - **Métriques :** `node_filesystem_avail_bytes`, l'espace utilisable par un utilisateur normal, et `node_filesystem_size_bytes`, la taille totale, filtrés sur la racine `/`.
-- **Résultat :** 92,4 % libre sur les deux serveurs, sur 452 Go (capture 10).
+- **Résultat :** environ 92 % libre sur les deux serveurs, sur 452 Go (capture 17). L'axe du graphique est très zoomé : la courbe semble chuter, mais la valeur ne varie que de quelques millièmes de point.
 - **Intérêt :** un disque plein bloque PostgreSQL, les journaux et les sauvegardes. On surveille ce qui reste, pour réagir avant la saturation.
 - **Correction nécessaire :** dans un conteneur, `/` est un système `overlay`, que Node Exporter ignore par défaut. Au départ, la requête ne renvoyait rien. `node_exporter.yml` retire `overlay` de la liste d'exclusion (`--collector.filesystem.fs-types-exclude`).
 
@@ -73,7 +73,7 @@ up
 ```
 
 - **Métrique :** `up`, créée par Prometheus lui-même et non par Node Exporter : 1 si la dernière collecte a réussi, 0 sinon.
-- **Résultat :** 1 pour web01 et pour db01 (capture 11). Avant l'installation de Node Exporter sur db01, la valeur était 0 et l'alerte `InstanceDown` s'est déclenchée (captures 02 et 03).
+- **Résultat :** 1 pour web01 et pour db01. Sur la capture 18, db01 est à 0 au début (Node Exporter arrêté pour le test d'alerte), puis repasse à 1 quand il est relancé.
 - **Intérêt :** c'est la première chose à regarder. Si `up` vaut 0, toutes les autres métriques de ce serveur sont absentes.
 
 ### Limite des mesures dans des conteneurs
@@ -93,11 +93,11 @@ Les conteneurs partagent le noyau de la machine virtuelle de Docker Desktop. Le 
 - Les fichiers sont vérifiés par `promtool check rules` et `promtool check config` avant d'être installés.
 - Les alertes se consultent sur http://localhost:9090/classic/alerts. Il n'y a pas d'Alertmanager, donc aucune notification n'est envoyée : c'est une limite.
 
-**Test réalisé :** `InstanceDown` est passée en FIRING pour db01 tant que Node Exporter n'y était pas installé (capture 03), puis est redevenue inactive (capture 07).
+**Test réalisé :** Node Exporter arrêté sur db01. La cible passe DOWN (capture 13) et `InstanceDown` passe en FIRING au bout d'une minute (capture 14). Une fois Node Exporter relancé, les 3 alertes sont de nouveau inactives (capture 11).
 
 ## 4. Tableau de bord Grafana
 
-« StockFlow - Infrastructure », dans le dossier StockFlow : http://localhost:3000/d/stockflow-infra (capture 05).
+« StockFlow - Infrastructure », dans le dossier StockFlow : http://localhost:3000/d/stockflow-infra (capture 12).
 
 | Panneau | Visualisation | Pourquoi |
 |---|---|---|
@@ -118,20 +118,20 @@ Les conteneurs partagent le noyau de la machine virtuelle de Docker Desktop. Le 
 | Interface Prometheus vide | Le paquet Debian n'inclut pas la nouvelle interface web | Utiliser l'ancienne interface, sous `/classic/` |
 | Requête disque sans résultat | Racine `overlay` exclue par Node Exporter | Option `fs-types-exclude` sans `overlay` |
 | `restart` de Node Exporter ou Prometheus sans effet, port 9100 déjà pris | Le script init.d retrouve le processus via `/proc/<pid>/exe`, illisible sans la capacité `SYS_PTRACE` que Docker retire | `capabilities { add = ["CAP_SYS_PTRACE"] }` sur les conteneurs dans Terraform |
+| Grafana vu « running » après un redémarrage des conteneurs, alors qu'il était arrêté | `/run` n'est pas vidé au redémarrage d'un conteneur : l'ancien PID de Grafana avait été repris par `cron`, et le script ne vérifiait que le numéro | Le script vérifie aussi le nom du processus et son utilisateur (`--name grafana --user grafana`). Testé avec `docker restart` puis `site.yml` |
 
 Remarque : l'interface de Prometheus affiche l'heure en UTC (12:15), Grafana l'heure locale (13:15).
 
-## Captures (`captures/`)
+## Captures (`captures/rendu/`)
 
 | N° | Contenu |
 |---|---|
-| 02 | Cibles : web01 UP, db01 DOWN (avant Node Exporter sur db01) |
-| 03 | Alerte `InstanceDown` déclenchée pour db01 |
-| 04 | Source de données Prometheus dans Grafana, test réussi |
-| 05 | Tableau de bord Grafana, 4 panneaux |
-| 06 | Cibles : les deux serveurs UP |
-| 07 | Alertes inactives |
-| 08 | Requête CPU (graphique sur 30 min) |
-| 09 | Requête mémoire |
-| 10 | Requête disque |
-| 11 | Requête `up` |
+| 10 | Cibles : les deux serveurs UP |
+| 11 | Règles d'alerte, toutes inactives |
+| 12 | Tableau de bord Grafana, 4 panneaux |
+| 13 | Cible db01 DOWN (Node Exporter arrêté) |
+| 14 | Alerte `InstanceDown` déclenchée |
+| 15 | Requête CPU |
+| 16 | Requête mémoire |
+| 17 | Requête disque |
+| 18 | Requête `up` |

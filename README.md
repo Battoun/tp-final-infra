@@ -165,14 +165,14 @@ Node Exporter (web01, db01) → Prometheus (collecte toutes les 15 s) → Grafan
 ![Règles](captures/rendu/11_regles_alerte.png)
 
 ### Alerte provoquée (Node Exporter arrêté sur db01)
-![Cible DOWN](captures/rendu/14_cible_down.png)
-![Alerte déclenchée](captures/rendu/15_alerte_firing.png)
+![Cible DOWN](captures/rendu/13_cible_down.png)
+![Alerte déclenchée](captures/rendu/14_alerte_firing.png)
 
 ### Requêtes PromQL
-![CPU](captures/rendu/16_promql_cpu.png)
-![Mémoire](captures/rendu/17_promql_memoire.png)
-![Disque](captures/rendu/18_promql_disque.png)
-![Disponibilité](captures/rendu/19_promql_up.png)
+![CPU](captures/rendu/15_promql_cpu.png)
+![Mémoire](captures/rendu/16_promql_memoire.png)
+![Disque](captures/rendu/17_promql_disque.png)
+![Disponibilité](captures/rendu/18_promql_up.png)
 
 ## 10. Choix et écarts par rapport au sujet
 
