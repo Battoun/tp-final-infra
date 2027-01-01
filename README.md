@@ -2,6 +2,8 @@
 
 Automatisation de 3 serveurs Debian 13 (conteneurs Docker) : provisionnement, configuration, sauvegardes et supervision.
 
+Binôme : Baptiste Canva et Enzo Leprince
+
 ## 1. Architecture
 
 | Serveur | Rôle | Composants | Ports sur le poste |
